@@ -17,47 +17,55 @@
 
 A **LogHub Open** é uma organização focada em ferramentas open source para **observabilidade e gerenciamento de logs**. Nosso objetivo é fornecer soluções acessíveis, escaláveis e fáceis de integrar para times de desenvolvimento e operações.
 
+## 🚀 Hospede você mesmo
+
+Uma imagem Docker com a API, a interface e o banco (SQLite por padrão, PostgreSQL opcional):
+
+```bash
+docker run -d --name loghub -p 8080:8080 -v loghub-data:/data ghcr.io/loghub-open/loghub:latest
+```
+
+**[Guia de self-hosting →](https://github.com/LogHub-Open/loghub/blob/main/docs/self-hosting.md)**
+
 ## 🌐 Projetos
 
 | Repositório | Descrição | Stack |
 |-------------|-----------|-------|
-| [**loghub-sdk**](https://github.com/LogHub-Open/loghub-sdk)<br>![issues](https://img.shields.io/github/issues/LogHub-Open/loghub-sdk?color=6366F1&label=issues)&nbsp;![prs](https://img.shields.io/github/issues-pr/LogHub-Open/loghub-sdk?color=7C3AED&label=PRs)&nbsp;![prs fechados](https://img.shields.io/github/issues-pr-closed/LogHub-Open/loghub-sdk?color=A855F7&label=PRs%20fechados)&nbsp;![last commit](https://img.shields.io/github/last-commit/LogHub-Open/loghub-sdk?color=8B5CF6&label=commit) | SDK Java para logging estruturado, com envio assíncrono para a LogHub API | Java 17, Maven, Logback |
-| [**loghub-api**](https://github.com/LogHub-Open/loghub-api)<br>![issues](https://img.shields.io/github/issues/LogHub-Open/loghub-api?color=6366F1&label=issues)&nbsp;![prs](https://img.shields.io/github/issues-pr/LogHub-Open/loghub-api?color=7C3AED&label=PRs)&nbsp;![prs fechados](https://img.shields.io/github/issues-pr-closed/LogHub-Open/loghub-api?color=A855F7&label=PRs%20fechados)&nbsp;![last commit](https://img.shields.io/github/last-commit/LogHub-Open/loghub-api?color=8B5CF6&label=commit) | Backend RESTful para ingestão, armazenamento e consulta de logs | Java 17, Spring Boot, PostgreSQL |
-| [**loghub-ui**](https://github.com/LogHub-Open/loghub-ui)<br>![issues](https://img.shields.io/github/issues/LogHub-Open/loghub-ui?color=6366F1&label=issues)&nbsp;![prs](https://img.shields.io/github/issues-pr/LogHub-Open/loghub-ui?color=7C3AED&label=PRs)&nbsp;![prs fechados](https://img.shields.io/github/issues-pr-closed/LogHub-Open/loghub-ui?color=A855F7&label=PRs%20fechados)&nbsp;![last commit](https://img.shields.io/github/last-commit/LogHub-Open/loghub-ui?color=8B5CF6&label=commit) | Interface web para visualização, filtro e diagnóstico de logs | React 19, TypeScript, Vite, Tailwind |
+| [**loghub**](https://github.com/LogHub-Open/loghub)<br>![issues](https://img.shields.io/github/issues/LogHub-Open/loghub?color=6366F1&label=issues)&nbsp;![prs](https://img.shields.io/github/issues-pr/LogHub-Open/loghub?color=7C3AED&label=PRs)&nbsp;![last commit](https://img.shields.io/github/last-commit/LogHub-Open/loghub?color=8B5CF6&label=commit) | O servidor: ingestão, consulta, interface web e a imagem Docker | Java 17, Spring Boot, React 19, SQLite/PostgreSQL |
+| [**loghub-sdk-java**](https://github.com/LogHub-Open/loghub-sdk-java)<br>![issues](https://img.shields.io/github/issues/LogHub-Open/loghub-sdk-java?color=6366F1&label=issues)&nbsp;![prs](https://img.shields.io/github/issues-pr/LogHub-Open/loghub-sdk-java?color=7C3AED&label=PRs)&nbsp;![last commit](https://img.shields.io/github/last-commit/LogHub-Open/loghub-sdk-java?color=8B5CF6&label=commit) | Appender do Logback, no Maven Central (`io.github.loghub-open:loghub-logger`) | Java 17, Logback |
+| [**loghub-sdk-node**](https://github.com/LogHub-Open/loghub-sdk-node)<br>![issues](https://img.shields.io/github/issues/LogHub-Open/loghub-sdk-node?color=6366F1&label=issues)&nbsp;![prs](https://img.shields.io/github/issues-pr/LogHub-Open/loghub-sdk-node?color=7C3AED&label=PRs)&nbsp;![last commit](https://img.shields.io/github/last-commit/LogHub-Open/loghub-sdk-node?color=8B5CF6&label=commit) | Transport do pino, no npm (`@loghub-open/pino`) | Node.js, pino |
 
-<sub>Os badges de issues, PRs e último commit são dinâmicos (via shields.io) — atualizam sozinhos conforme os repositórios mudam.</sub>
+<sub>`loghub-api` e `loghub-ui` estão arquivados: o código foi para o `loghub`.</sub>
 
 ### Arquitetura
 
 ```mermaid
 flowchart LR
-    subgraph Apps["🖥️ Suas Aplicações"]
-        A1[App 1 + SDK]
-        A2[App 2 + SDK]
-        A3[App N + SDK]
+    subgraph Apps["🖥️ Suas aplicações"]
+        J["Java + loghub-sdk-java"]
+        N["Node + @loghub-open/pino"]
+        O["Qualquer linguagem<br>POST HTTP"]
     end
-    subgraph Backend["⚙️ LogHub API"]
-        API[REST API]
-        DB[(Database)]
+    subgraph LogHub["📦 ghcr.io/loghub-open/loghub"]
+        API[API]
+        UI[Interface web]
+        DB[("SQLite ou PostgreSQL")]
         API --> DB
+        UI --> API
     end
-    subgraph Frontend["🌐 LogHub UI"]
-        UI[Interface Web]
-    end
-    A1 -->|logs| API
-    A2 -->|logs| API
-    A3 -->|logs| API
-    UI -->|consulta| API
+    J -->|HTTP + X-API-KEY| API
+    N -->|HTTP + X-API-KEY| API
+    O -->|HTTP + X-API-KEY| API
 
-    classDef sdk fill:#6366F1,color:#fff,stroke:none
-    classDef api fill:#8B5CF6,color:#fff,stroke:none
-    classDef ui fill:#7C3AED,color:#fff,stroke:none
-    class A1,A2,A3 sdk
-    class API,DB api
-    class UI ui
+    classDef app fill:#6366F1,color:#fff,stroke:none
+    classDef hub fill:#8B5CF6,color:#fff,stroke:none
+    class J,N,O app
+    class API,UI,DB hub
 ```
 
-Suas aplicações usam o **loghub-sdk** para enviar logs estruturados via HTTP para a **loghub-api**, que os armazena e indexa. Você visualiza e analisa os dados através da **loghub-ui**.
+Qualquer aplicação manda logs com um `POST /api/logs` em JSON. Os SDKs fazem isso em lote, em
+segundo plano, sem travar a aplicação. Para outras linguagens, veja o
+[guia de integração](https://github.com/LogHub-Open/loghub/blob/main/docs/integracao.md).
 
 ## 🤝 Contribuindo
 
